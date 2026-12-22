@@ -252,7 +252,11 @@ int DmabufExporter::open(void) {
 }
 
 int DmabufExporter::close(int fd) {
-    if (version == DMAHEAP_VERSION)
+    /*
+     * With DMA-BUF heaps open() hands out 0 as the ion client, which has nothing to close. Vendor
+     * blobs also release their buffers with this call, so every other fd has to be closed.
+     */
+    if (version == DMAHEAP_VERSION && fd <= 0)
         return 0;
 
     int ret = systemInterface.Close(fd);
