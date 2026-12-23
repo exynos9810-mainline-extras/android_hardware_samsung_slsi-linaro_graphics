@@ -579,6 +579,12 @@ public:
     virtual bool SetImageBuffer2(int buffers[], size_t len_buffers[], unsigned int num_buffers);
     virtual bool SetJpegBuffer(char *buffer, size_t len_buffer);
     virtual bool SetJpegBuffer(int buffer, size_t len_buffer, int offset = 0);
+    // the dma-buf last given to SetJpegBuffer() without an offset, or -1
+    int GetUnplacedJpegFd() const {
+        if (m_v4l2DstBuffer.memory != V4L2_MEMORY_DMABUF || m_v4l2DstPlanes[0].data_offset)
+            return -1;
+        return m_v4l2DstPlanes[0].m.fd;
+    }
     virtual bool SetJpegBuffer2(char *buffer, size_t len_buffer);
     virtual bool SetJpegBuffer2(int buffer, size_t len_buffer);
     virtual ssize_t Compress(size_t *secondary_stream_size = NULL, bool bock_mode = true);

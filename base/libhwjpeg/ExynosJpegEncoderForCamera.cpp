@@ -389,6 +389,11 @@ int ExynosJpegEncoderForCamera::encode(int *size, exif_attribute_t *exifInfo,
 
     int offset = PTR_DIFF(m_pStreamBase, m_pAppWriter->GetMainStreamBase());
     int buffsize = static_cast<int>(m_nStreamSize - offset);
+    // The camera HAL passes the dma-buf of the stream buffer to setOutBuf() and
+    // only its address here. Stick to the dma-buf: a mainline kernel cannot take
+    // the address of a mapped buffer as USERPTR.
+    if (fdJpegBuffer < 0)
+        fdJpegBuffer = static_cast<CHWJpegV4L2Compressor &>(GetCompressor()).GetUnplacedJpegFd();
     if ((fdJpegBuffer < 0) || !(GetDeviceCapabilities() & V4L2_CAP_EXYNOS_JPEG_DMABUF_OFFSET)) { // JPEG_BUF_TYPE_USER_PTR
         if (setOutBuf(m_pAppWriter->GetMainStreamBase(), buffsize) < 0) {
             ALOGE("Failed to configure stream buffer : fd %d, addr %p, streamSize %d",
